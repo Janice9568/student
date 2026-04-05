@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Attendance Monitoring System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: radial-gradient(circle at top left, #1e1b4b, #0f172a);
+        }
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            padding: 3rem;
+            text-align: center;
+            animation: fadeIn 0.6s ease-out;
+        }
+        .login-logo {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .role-selector {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.5rem;
+            border-radius: 0.75rem;
+        }
+        .role-btn {
+            flex: 1;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            background: transparent;
+            color: var(--text-muted);
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        .role-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+        .login-footer {
+            margin-top: 2rem;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+        .login-footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="glass login-card">
+        <div class="login-logo">
+            <i class="fas fa-graduation-cap"></i>
+        </div>
+        <h1 style="margin-bottom: 0.5rem;">Welcome Back</h1>
+        <p style="color: var(--text-muted); margin-bottom: 2rem;">Student Attendance System</p>
+
+        <div class="role-selector">
+            <button class="role-btn active" id="role-lecturer" onclick="setRole('lecturer')">Lecturer</button>
+            <button class="role-btn" id="role-student" onclick="setRole('student')">Student</button>
+        </div>
+
+        <form id="login-form">
+            <div class="form-group" style="text-align: left;">
+                <label id="id-label">Lecturer ID</label>
+                <input type="text" id="login-id" placeholder="Enter ID (e.g. L001)" required>
+            </div>
+            <div class="form-group" style="text-align: left;">
+                <label>Password</label>
+                <input type="password" id="login-password" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 1rem;">
+                Sign In
+            </button>
+        </form>
+
+        <div class="login-footer">
+            <p>System automatically connects to your institutional ID. <br/><a href="#">Forgot password?</a></p>
+        </div>
+    </div>
+
+    <script>
+        let currentRole = 'lecturer';
+
+        function setRole(role) {
+            currentRole = role;
+            document.getElementById('role-lecturer').classList.toggle('active', role === 'lecturer');
+            document.getElementById('role-student').classList.toggle('active', role === 'student');
+            document.getElementById('id-label').innerText = role === 'lecturer' ? 'Lecturer ID' : 'Student ID';
+            document.getElementById('login-id').placeholder = role === 'lecturer' ? 'Enter ID (e.g. L001)' : 'Enter ID (e.g. S101)';
+        }
+
+        document.getElementById('login-form').onsubmit = (e) => {
+            e.preventDefault();
+            const id = document.getElementById('login-id').value;
+            // Simulated login: Save user session and navigate
+            localStorage.setItem('attendance_user', JSON.stringify({
+                id: id,
+                role: currentRole,
+                name: currentRole === 'lecturer' ? 'Dr. Smith' : 'Student User'
+            }));
+            window.location.href = 'index.html';
+        };
+    </script>
+</body>
+</html>

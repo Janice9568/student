@@ -7,7 +7,8 @@ const DB = {
         if (!localStorage.getItem('attendance_students')) {
             this.save('students', [
                 { id: 'S101', name: 'John Doe', intake: 'Sept 2024' },
-                { id: 'S102', name: 'Jane Smith', intake: 'Jan 2025' }
+                { id: 'S102', name: 'Jane Smith', intake: 'Jan 2025' },
+                { id: 'S103', name: 'Student Demo', intake: 'Current' }
             ]);
         }
         if (!localStorage.getItem('attendance_courses')) {
@@ -22,11 +23,26 @@ const DB = {
     }
 };
 
+// User identity handling
+const User = {
+    get: () => JSON.parse(localStorage.getItem('attendance_user')),
+    logout: () => {
+        localStorage.removeItem('attendance_user');
+        window.location.href = 'login.html';
+    },
+    checkAuth: () => {
+        const user = User.get();
+        if (!user) window.location.href = 'login.html';
+        return user;
+    }
+};
+
 // State management
 const state = {
     activeView: 'dashboard',
     currentSession: null,
-    editingItem: null
+    editingItem: null,
+    user: null
 };
 
 // UI Elements
@@ -296,13 +312,14 @@ const AttendanceModule = {
 function navigate(view) {
     state.activeView = view;
     document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
-    document.getElementById(`nav-${view}`).classList.add('active');
+    document.getElementById(`nav-${view}`)?.classList.add('active');
     
     switch(view) {
         case 'dashboard': renderDashboard(); break;
         case 'students': StudentModule.render(); break;
         case 'courses': CourseModule.render(); break;
         case 'attendance': AttendanceModule.render(); break;
+        case 'scan': renderScanModule(); break;
     }
 }
 
@@ -313,28 +330,90 @@ function renderDashboard() {
 
     let html = `
         <header class="animate-fade-in">
-            <h1>Dashboard Overview</h1>
+            <h1>Welcome, ${state.user.name}</h1>
+            <p style="color: var(--text-muted)">Your role: <b>${state.user.role.toUpperCase()}</b></p>
         </header>
-        <div class="stats-grid animate-fade-in">
-            <div class="glass stat-card">
-                <h3>Total Students</h3>
-                <div class="value">${studentsCount}</div>
+
+        ${state.user.role === 'lecturer' ? `
+            <div class="stats-grid animate-fade-in">
+                <div class="glass stat-card">
+                    <h3>Total Students</h3>
+                    <div class="value">${studentsCount}</div>
+                </div>
+                <div class="glass stat-card">
+                    <h3>Courses Offered</h3>
+                    <div class="value">${coursesCount}</div>
+                </div>
+                <div class="glass stat-card">
+                    <h3>Active Sessions</h3>
+                    <div class="value" style="color: var(--secondary)">${activeSessions}</div>
+                </div>
             </div>
-            <div class="glass stat-card">
-                <h3>Courses Offered</h3>
-                <div class="value">${coursesCount}</div>
+        ` : `
+            <div class="stats-grid animate-fade-in">
+                <div class="glass stat-card">
+                    <h3>Your Total Attendance</h3>
+                    <div class="value">85%</div>
+                </div>
+                <div class="glass stat-card" onclick="navigate('scan')" style="cursor: pointer; background: var(--primary);">
+                    <h3 style="color: white">Ready to Scan</h3>
+                    <div class="value" style="color: white"><i class="fas fa-qrcode"></i> Scan Now</div>
+                </div>
             </div>
-            <div class="glass stat-card">
-                <h3>Active Sessions</h3>
-                <div class="value" style="color: var(--secondary)">${activeSessions}</div>
-            </div>
-        </div>
+        `}
+
         <div class="glass table-container animate-fade-in">
             <h2 style="margin-bottom: 1.5rem;">Recent Activity</h2>
-            <p style="color: var(--text-muted)">Welcome to the Student Attendance Monitoring System. Use the sidebar to manage students, courses and attendance sessions.</p>
+            <p style="color: var(--text-muted)">Welcome to the Student Attendance Monitoring System. Use the sidebar to manage your activities.</p>
         </div>
     `;
     els.main().innerHTML = html;
+}
+
+function renderScanModule() {
+    let html = `
+        <header class="animate-fade-in">
+            <h1>Attendance Scanner</h1>
+        </header>
+        <div class="glass table-container animate-fade-in" style="text-align: center; padding: 3rem;">
+            <div style="font-size: 4rem; color: var(--primary); margin-bottom: 1rem;">
+                <i class="fas fa-camera"></i>
+            </div>
+            <h2>Scanning Window</h2>
+            <p style="color: var(--text-muted); margin-bottom: 2rem;">Point your camera at the lecturer's projector screen to mark your attendance.</p>
+            <div style="width: 300px; height: 300px; background: #000; margin: 0 auto; border-radius: 1rem; border: 4px solid var(--glass-border); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;">
+                <div style="position: absolute; top:0; left:0; width:100%; height:2px; background: var(--secondary); box-shadow: 0 0 15px var(--secondary); animation: scanLine 2s linear infinite;"></div>
+                <p style="color: #444; font-size: 0.8rem;">CAMERA VIEW MOCKUP</p>
+            </div>
+            <button class="btn btn-primary" style="margin-top: 2rem;" onclick="mockScanSuccess()">Simulate Success</button>
+        </div>
+
+        <style>
+            @keyframes scanLine {
+                0% { top: 0; }
+                100% { top: 100%; }
+            }
+        </style>
+    `;
+    els.main().innerHTML = html;
+}
+
+function mockScanSuccess() {
+    alert("Success! Your attendance for 'Modern Web Dev' has been recorded.");
+    navigate('dashboard');
+}
+
+function updateSidebar() {
+    const nav = document.querySelector('.nav-links');
+    document.getElementById('user-name-display').innerText = state.user.name;
+    document.getElementById('user-role-display').innerText = state.user.role.toUpperCase();
+    
+    if (state.user.role === 'student') {
+        nav.innerHTML = `
+            <li><a href="javascript:void(0)" id="nav-dashboard" onclick="navigate('dashboard')"><i class="fas fa-th-large"></i> Dashboard</a></li>
+            <li><a href="javascript:void(0)" id="nav-scan" onclick="navigate('scan')"><i class="fas fa-qrcode"></i> Scan QR</a></li>
+        `;
+    }
 }
 
 function closeModal() {
@@ -342,13 +421,13 @@ function closeModal() {
     els.modalForm().reset();
 }
 
-// Global modal closer when clicking outside
 window.onclick = (e) => {
     if (e.target === els.modal()) closeModal();
 };
 
-// Initialize
 window.onload = () => {
+    state.user = User.checkAuth();
     DB.init();
+    updateSidebar();
     navigate('dashboard');
 };
