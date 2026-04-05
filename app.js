@@ -27,12 +27,16 @@ const DB = {
 const User = {
     get: () => JSON.parse(localStorage.getItem('attendance_user')),
     logout: () => {
-        localStorage.removeItem('attendance_user');
-        window.location.href = 'login.html';
+        // Clear server session first
+        fetch('auth_controller.jsp?action=logout')
+            .then(() => {
+                localStorage.removeItem('attendance_user');
+                window.location.href = 'login.jsp'; // Redirect to login JSP now
+            });
     },
     checkAuth: () => {
         const user = User.get();
-        if (!user) window.location.href = 'login.html';
+        if (!user) window.location.href = 'login.jsp';
         return user;
     }
 };
