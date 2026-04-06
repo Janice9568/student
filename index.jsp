@@ -41,11 +41,23 @@
                 </li>
             </ul>
             
-            <div style="margin-top: auto; padding-top: 2rem; border-top: 1px solid var(--glass-border);">
-                <p style="font-size: 0.75rem; color: var(--text-muted);">
-                    &copy; 2026 Admin Dashboard<br/>
-                    Attendance Monitoring System
-                </p>
+            <div style="margin-top: auto; padding: 1.5rem; border-top: 1px solid var(--glass-border);">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                    <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.8rem;">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <div>
+                        <p id="user-name-display" style="font-size: 0.875rem; font-weight: 600;">System Admin</p>
+                        <p id="user-role-display" style="font-size: 0.75rem; color: var(--text-muted);">LECTURER</p>
+                    </div>
+                </div>
+                <button class="btn btn-danger" style="width: 100%; justify-content: center;" onclick="User.logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+            
+            <div style="padding: 1rem; text-align: center;">
+                <p style="font-size: 0.75rem; color: var(--text-muted);">&copy; 2026 Admin Dashboard</p>
             </div>
         </aside>
 
